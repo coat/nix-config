@@ -64,6 +64,16 @@
     [keys]
     prefix = "ctrl+a"
 
+    previous_workspace = "prefix+semicolon"
+    next_workspace = "prefix+quote"
+    switch_workspace = "prefix+shift+1..9"
+    previous_agent = "prefix+,"
+    next_agent = "prefix+."
+    # Direct (no prefix): herdr takes alt+digit before the pane sees it.
+    focus_agent = "alt+1..9"
+    move_tab_previous = "prefix+<"
+    move_tab_next = "prefix+>"
+
     # prefix+t is unbound by default (rename_tab is prefix+shift+t).
     [[keys.command]]
     key = "prefix+t"
