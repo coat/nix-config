@@ -29,13 +29,13 @@
       }
     else nodejs_24;
 
-  version = "0.1.0-beta.47";
+  version = "0.1.0-beta.52";
 
   src = fetchFromGitHub {
     owner = "Parcha-ai";
     repo = "agentrun";
     rev = "v${version}";
-    hash = "sha256-KCni3nPqdwJoCt8cZFxQnAtgY37eKRL2z48pp6fYMcY=";
+    hash = "sha256-OuL97bLgW0nsM3PSxdCaQTjCQfpiOYIRdOqPDo7TDPo=";
   };
 
   # The console (apps/console) is outside the npm workspaces, with its own
@@ -50,7 +50,7 @@ in
     pname = "agentrun";
     inherit version src nodejs;
 
-    npmDepsHash = "sha256-5XZigN2DTMMu2v+UwajHQ8QNsDlVrMr/FmPGj9cgoSE=";
+    npmDepsHash = "sha256-Wc+onKqCZd026I925gvTMz0SEsEzIoWH80YthNX2wGc=";
 
     # Upstream's image installs with `npm ci --ignore-scripts`; no package's
     # install script is part of the supported build.
