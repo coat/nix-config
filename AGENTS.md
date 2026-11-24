@@ -69,6 +69,12 @@ refactor is a no-op for a host.
 - Secrets go through clan vars only (`clan.core.vars.generators.*`, stored
   under `vars/`; `sops/` is clan's backend, never edit it by hand). Never
   commit unencrypted secrets.
+- Comments describe what the code does when that isn't obvious (a
+  workaround, an upstream quirk, a non-local constraint). They are not a
+  record of how it was chosen: no rejected alternatives ("j/k are taken"),
+  no restating what the line says, nothing that only makes sense to
+  someone who saw the discussion. That reasoning goes in the commit
+  message. When unsure, leave the comment out.
 - Build-verify before saying something works; say explicitly whether a change
   has been deployed (`clan machines update`) or only evaluated.
 
