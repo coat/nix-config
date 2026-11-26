@@ -29,9 +29,11 @@ Only the non-obvious parts — everything else is discoverable with `ls`.
   `lib/mk-pkgs.nix`), used by clan machines, darwin and standalone HM.
 - `microvms/<name>.nix` files are enumerated by `modules/microvm.nix`; the
   filename becomes the VM name.
-- `overlays/default.nix`: `additions` (custom packages from `pkgs/`),
-  `modifications` (pinned/overridden upstream; currently empty), `herdr`
-  (upstream flake overlay). Consume via `outputs.overlays.all`.
+- `overlays/default.nix`: `nur-packages` (reusable custom packages, from
+  `github:coat/nur-packages`, checked out at `~/projects/nur-packages`),
+  `additions` (config-only packages from `pkgs/`), `modifications`
+  (pinned/overridden packages), `herdr` (upstream flake overlay), composed
+  in that order. Consume via `outputs.overlays.all`.
 - `vars/shared/zerotier-ip-<host>-zerotier/ip/value` is read **at eval time**
   (`modules/zerotier-hosts.nix` maps every peer's hostname to its ZeroTier
   IP). A new machine resolves by name over ZeroTier only after its vars exist.
@@ -84,4 +86,8 @@ refactor is a no-op for a host.
 - Add a user → `.agents/skills/adding-user/SKILL.md`
 - Add a darwin host → `.agents/skills/adding-darwin-host/SKILL.md`
 - Add a microvm guest → `.agents/skills/creating-microvm/SKILL.md`
-- Update / audit custom packages in `pkgs/` (incl. herdr plugins) → `.agents/skills/updating-packages/SKILL.md`
+- Update / audit custom packages (incl. herdr plugins) → the
+  `updating-packages` skill in `~/projects/nur-packages`. Here, pull a new
+  revision in with `nix flake update nur-packages`; while iterating, add
+  `--override-input nur-packages path:$HOME/projects/nur-packages` to
+  `nix eval`/`nix build`.

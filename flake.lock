@@ -83,11 +83,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1795479668,
-        "narHash": "sha256-w9bKvRZ8/HtkmqZFdVPpuTbQGUSTAsgjHkW3tr+8PRo=",
-        "rev": "0a1e773f76ee15449456d275b78fd9a03fa5c070",
+        "lastModified": 1795723677,
+        "narHash": "sha256-/8BHHLMq7JhqJLclnveTy9E5bAn34dici0aJE7G9lS4=",
+        "rev": "c61b173728d420190a7cf26e9525346f913e1282",
         "type": "tarball",
-        "url": "https://git.clan.lol/api/v1/repos/clan/clan-core/archive/0a1e773f76ee15449456d275b78fd9a03fa5c070.tar.gz"
+        "url": "https://git.clan.lol/api/v1/repos/clan/clan-core/archive/c61b173728d420190a7cf26e9525346f913e1282.tar.gz"
       },
       "original": {
         "type": "tarball",
@@ -264,11 +264,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795202402,
-        "narHash": "sha256-rwcd+ERyZj2Dc2r5lxFSbcSM3JA1AIbKWbn/zeeHRvI=",
+        "lastModified": 1795631228,
+        "narHash": "sha256-ULNCDLol6FxF064c61IvS3Gt2qRwgMOxjVJPAfnOF2A=",
         "owner": "coat",
         "repo": "gasim",
-        "rev": "94e7a17f5cc6547507135938ffae577fedf121c5",
+        "rev": "2ebb616a871df2838d461a13616ef27d8ea49b92",
         "type": "github"
       },
       "original": {
@@ -324,11 +324,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795366757,
-        "narHash": "sha256-Tp4Kh4R7ID1f2mMCDlb2PiFQ/DZZsnXB2u2juWN+TT4=",
+        "lastModified": 1795713076,
+        "narHash": "sha256-GUY/RHSSnAJKKI3xk7xrSXrsXFgIOgFrRJOD4uub5J8=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "3b8140d21fa0a70b1b38c2ed29853dfe686234a6",
+        "rev": "361da94fb55c67094ec47322d2757d6616a0de92",
         "type": "github"
       },
       "original": {
@@ -340,11 +340,11 @@
     "hunk": {
       "flake": false,
       "locked": {
-        "lastModified": 1795356232,
-        "narHash": "sha256-RSkyNDk2EiHWq0XZH+j0KEMuSedAjYfjsPETPIBV4iQ=",
+        "lastModified": 1795614222,
+        "narHash": "sha256-HAox1kt7KMnf3lzkxBn135kVvcnIThXYi4gDTt2CeMk=",
         "owner": "modem-dev",
         "repo": "hunk",
-        "rev": "f5de5300a3a9447dde77d75075be02b428a7bc93",
+        "rev": "015d39bf325cdaece3074a357785bb242e15b4c2",
         "type": "github"
       },
       "original": {
@@ -547,6 +547,26 @@
         "type": "github"
       }
     },
+    "nur-packages": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795726968,
+        "narHash": "sha256-aVtCdmdqlb2GM+tsFPeIWiq1bY9N4SOZOgW0vDFeN3E=",
+        "owner": "coat",
+        "repo": "nur-packages",
+        "rev": "5c0503600fa67e70d18b3fda581bc387b845ad71",
+        "type": "github"
+      },
+      "original": {
+        "owner": "coat",
+        "repo": "nur-packages",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "clan-core": "clan-core",
@@ -562,6 +582,7 @@
         "nixarr": "nixarr",
         "nixpkgs": "nixpkgs",
         "nixvim": "nixvim",
+        "nur-packages": "nur-packages",
         "stylix": "stylix",
         "systems": [
           "clan-core",
@@ -782,11 +803,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795173499,
-        "narHash": "sha256-J8IYl3oEdctyvBgWr+/L01MY5Xm0TU4WXwZDccN5jjk=",
+        "lastModified": 1795615686,
+        "narHash": "sha256-/C0FK2Fwq0aWE/GADYyYbAIdQeGfYBbWMin3tfks1NA=",
         "owner": "numtide",
         "repo": "treefmt-nix",
-        "rev": "a0a97e31a897a3537eea5c49df4f8adaa83b3b37",
+        "rev": "b7b56d3c8833016c650ca542b1230e6130299741",
         "type": "github"
       },
       "original": {

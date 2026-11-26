@@ -1,6 +1,8 @@
 # Settings shared by every NixOS system here, including microvm guests.
 # Host-only additions live in ./global.nix.
 {
+  imports = [./nix-caches.nix];
+
   programs.zsh.enable = true;
 
   services.openssh = {
