@@ -101,6 +101,7 @@
       "docker"
       "docker-compose"
       "getsentry/tools/sentry"
+      "bitefoundry/tap/atlassian"
     ];
 
     casks = [
