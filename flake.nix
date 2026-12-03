@@ -31,6 +31,10 @@
     vim-ez80.url = "github:tomm/vim-ez80";
     vim-ez80.flake = false;
 
+    # Prebuilt Rex; only its home-manager module is used (users/features/rex.nix).
+    rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+    rex.inputs.nixpkgs.follows = "nixpkgs";
+
     microvm.url = "github:microvm-nix/microvm.nix";
     microvm.inputs.nixpkgs.follows = "nixpkgs";
 

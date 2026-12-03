@@ -6,6 +6,7 @@
     ../features/desktop/ghostty.nix
     ../features/desktop/qutebrowser.nix
     ../features/dev.nix
+    ../features/rex.nix
   ];
 
   me = import ./identity.nix;
