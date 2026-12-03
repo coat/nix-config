@@ -56,6 +56,15 @@
       *why* isn't obvious from the code, or that I should look at closely. Skip trivial,
       self-explanatory edits; don't narrate every hunk. Notes go to Hunk, not instead of your
       normal summary.
+    - Create git worktrees through Herdr so they show in its sidebar as worktree workspaces,
+      not with `git worktree add` or Claude Code's worktree tool:
+      `herdr worktree create --cwd <repo root> --branch <name> --base <ref> --path <repo root>/.claude/worktrees/<name> --label <name> --no-focus`.
+      Keep `--path` under `.claude/worktrees/` (Herdr's default, `~/.herdr/worktrees`, is outside
+      the repo). Read the path and workspace id from the JSON and work there with absolute paths.
+      For a worktree that already exists, attach it with `herdr worktree open --path <path> --no-focus`.
+    - Remove one with `herdr worktree remove --workspace <id>`, which deletes the checkout, closes
+      its workspace and keeps the branch. First check it has no uncommitted or unpushed work and
+      that nothing (dev server, agent) is still running in panes using it.
   '';
 in {
   imports = [
