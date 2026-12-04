@@ -8,5 +8,7 @@ in {
     isNormalUser = true;
     shell = pkgs.zsh;
     openssh.authorizedKeys.keys = sshKeys.kent;
+    # Keeps user services (the Rex server) running after logout.
+    linger = true;
   };
 }

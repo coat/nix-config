@@ -40,6 +40,11 @@ in {
     ];
   };
 
+  # On Linux, a systemd user service keeps the server up (the Mac app runs its
+  # own). It needs lingering, set in each user's nixos.nix, to outlive logout.
+  # A switch never restarts it: run `systemctl --user restart rex` to upgrade.
+  services.rex.enable = pkgs.stdenv.hostPlatform.isLinux;
+
   # nix-darwin resets PATH when each shell starts, hiding the rex binary the
   # Rex terminal points REX_BIN_DIR at. Rex's docs say not to use
   # home.sessionPath: outside Rex the variable is empty.

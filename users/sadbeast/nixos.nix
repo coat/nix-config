@@ -42,6 +42,8 @@ in {
     isNormalUser = true;
     shell = pkgs.zsh;
     openssh.authorizedKeys.keys = sshKeys.sadbeast;
+    # Keeps user services (the Rex server) running after logout.
+    linger = true;
     # Rootless podman/docker.
     subUidRanges = [
       {

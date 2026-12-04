@@ -7,6 +7,7 @@
     ../common/home-base.nix
     ../features/gpg.nix
     ../features/pass.nix
+    ../features/rex.nix
     ../features/ssh.nix
   ];
 
