@@ -13,13 +13,10 @@
     romarr = prev.romarr.override {withUnfreeRar = true;};
   };
 
-  herdr = inputs.herdr.overlays.default;
-
   # Composed in order, so modifications sees nur-packages in prev.
   all = inputs.nixpkgs.lib.composeManyExtensions [
     nur-packages
     additions
     modifications
-    herdr
   ];
 }

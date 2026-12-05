@@ -12,9 +12,6 @@
     gasim.url = "github:coat/gasim";
     gasim.inputs.nixpkgs.follows = "nixpkgs";
 
-    herdr.url = "github:herdrdev/herdr";
-    herdr.inputs.nixpkgs.follows = "nixpkgs";
-
     # Only used for its home-manager module; the package comes from nixpkgs.
     hunk.url = "github:modem-dev/hunk";
     hunk.flake = false;

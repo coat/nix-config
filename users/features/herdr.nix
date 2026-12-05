@@ -147,10 +147,11 @@
     else ".local/share/fonts";
 
   # Agent integrations (`herdr integration install <agent>`): herdr drops a
-  # hook script into the agent's config dir and registers it. The assets ship
-  # in herdr's source, so linking them from pkgs.herdr.src keeps `herdr
-  # integration status` reporting "current" across herdr bumps.
-  integrationAssets = "${pkgs.herdr.src}/src/integration/assets";
+  # hook script into the agent's config dir and registers it. The nixpkgs
+  # package ships those assets in share/herdr/integrations, so linking them
+  # from there keeps `herdr integration status` reporting "current" across
+  # herdr bumps.
+  integrationAssets = "${pkgs.herdr}/share/herdr/integrations";
 
   # The claude hook shells out to python3 for the socket call and silently
   # exits when it is not on PATH, which on NixOS it usually is not.
@@ -247,7 +248,10 @@ in {
           recursive = true;
         };
 
-        packages = [pkgs.herdr];
+        packages = [
+          pkgs.herdr
+          pkgs.herdr-core
+        ];
       };
 
       # What radar's install-font.js would write into ghostty's config.
@@ -261,8 +265,9 @@ in {
     # instead of managed as a whole.
     (lib.mkIf config.programs.claude-code.enable {
       # Upstream agent skill (herdr.dev/docs/agent-skill), linked from the
-      # pinned source so it tracks the installed herdr version.
-      home.file.".claude/skills/herdr".source = "${pkgs.herdr.src}/skills/herdr";
+      # package (installAgentSkills nests it under share/skills/<pname>/) so it
+      # tracks the installed herdr version.
+      home.file.".claude/skills/herdr".source = "${pkgs.herdr}/share/skills/herdr/herdr";
 
       # Ours: drives a second Claude session in a Herdr tab. Not `pr-review`,
       # which the work machine already uses for reviewing GitHub PRs.
