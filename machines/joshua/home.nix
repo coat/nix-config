@@ -4,6 +4,8 @@
     ../../users/features/desktop/games.nix
   ];
 
+  herdr.desktop.enable = true;
+
   wayland.windowManager.sway.config = {
     output = {
       HDMI-A-1 = {
