@@ -184,6 +184,47 @@
       }
     ];
   };
+
+  # ai-beacon runs Claude on a PTY of its own and drops the OSC 7501 status
+  # reports Claude writes there, so herdr-core never sees the session as an
+  # agent. The claude wrapper (ai-beacon.nix) passes herdr-core's terminal as
+  # HERDR_CORE_TTY, and these hooks write the same reports to it directly.
+  claudeStatusHook = pkgs.writeShellScript "herdr-core-claude-status" ''
+    cat >/dev/null
+    [ -n "''${HERDR_CORE_TTY:-}" ] && [ -w "$HERDR_CORE_TTY" ] || exit 0
+    case $1 in
+      clear) report="state=clear" ;;
+      *) report="state=$1:app=claude-code''${2:+:kind=$2}" ;;
+    esac
+    printf '\033]7501;%s\033\\' "$report" > "$HERDR_CORE_TTY"
+  '';
+  claudeStatusHooks = let
+    hook = event: matcher: args: {
+      inherit event;
+      entry =
+        lib.optionalAttrs (matcher != null) {inherit matcher;}
+        // {
+          hooks = [
+            {
+              type = "command";
+              command = "${claudeStatusHook} ${args}";
+            }
+          ];
+        };
+    };
+  in [
+    (hook "SessionStart" null "idle")
+    (hook "UserPromptSubmit" null "working")
+    # PostToolUse puts it back to working after a permission prompt.
+    (hook "PreToolUse" null "working")
+    (hook "PostToolUse" null "working")
+    (hook "PermissionRequest" null "blocked permission")
+    (hook "Notification" "elicitation_dialog" "blocked question")
+    (hook "Stop" null "idle")
+    (hook "StopFailure" null "error")
+    (hook "SessionEnd" null "clear")
+  ];
+
   # Saved SSH machines (what `herdr machine add` writes). Profile ids must be
   # 32 lowercase hex chars; deriving them from the label keeps them stable
   # across hosts. The entry naming the current host is dropped.
@@ -405,6 +446,24 @@ in {
           "$jq" --argjson e "$entry" \
             '.hooks.SessionStart = ((.hooks.SessionStart // []) + [$e])' \
             "$settings" > "$settings.herdr.tmp"
+          run mv "$settings.herdr.tmp" "$settings"
+        fi
+      '';
+
+      # Drops entries of an earlier herdr-core-claude-status store path, then
+      # adds the current ones. After ai-beacon, which re-serializes the file.
+      home.activation.herdrCoreClaudeStatus = lib.hm.dag.entryAfter ["writeBoundary" "aiBeaconHooks" "herdrClaudeHook"] ''
+        settings="${claudeDir}/settings.json"
+        [ -f "$settings" ] || { mkdir -p "${claudeDir}" && printf '{}\n' > "$settings"; }
+        ${jq} --argjson e ${lib.escapeShellArg (builtins.toJSON claudeStatusHooks)} '
+          .hooks //= {}
+          | .hooks |= with_entries(.value |= map(select(
+              [.hooks[]?.command // "" | contains("-herdr-core-claude-status ")] | any | not)))
+          | reduce $e[] as $x (.; .hooks[$x.event] = ((.hooks[$x.event] // []) + [$x.entry]))
+        ' "$settings" > "$settings.herdr.tmp"
+        if ${lib.getExe' pkgs.diffutils "cmp"} -s "$settings.herdr.tmp" "$settings"; then
+          rm "$settings.herdr.tmp"
+        else
           run mv "$settings.herdr.tmp" "$settings"
         fi
       '';

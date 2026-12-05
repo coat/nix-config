@@ -77,6 +77,11 @@ in {
     # ai-beacon (the agent runs on the wrapper's PTY), so the pane drops out of
     # herdr's agent panel. HERDR_AGENT on that process is herdr's override.
     #
+    # herdr-core (hc, the desktop app) only reads agent status from OSC 7501
+    # reports, which the wrapper's PTY swallows. Inside an hc terminal,
+    # HERDR_CORE_TTY passes that terminal on for herdr.nix's Claude hooks to
+    # report to directly.
+    #
     # AI_BEACON_PROJECTS_DIR: roots the dashboard's New session dialog lists
     # repos from (unset, the device is read-only there). Set here rather than
     # in config.toml, which install neither writes nor keeps, and rather than
@@ -87,7 +92,7 @@ in {
 
       claude() {
         if [[ -t 0 && -t 1 && -z $AI_BEACON_WRAPPER ]]; then
-          HERDR_AGENT=claude ai-beacon session -- claude "$@"
+          HERDR_AGENT=claude HERDR_CORE_TTY=''${HC_TERMINAL_ID:+$TTY} ai-beacon session -- claude "$@"
         else
           command claude "$@"
         fi
