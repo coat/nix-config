@@ -200,12 +200,71 @@
       })
       (builtins.filter (name: name != thisHost) config.herdr.machines);
   };
+
+  jq = lib.getExe pkgs.jq;
+
+  # herdr-core refuses a saved machine unless the core answering over ssh
+  # has the id saved with it ("a different core answers there"), and a core
+  # picks a random id on first start. Every NixOS host pins its own id from
+  # its hostname instead, so machines.json can be written without asking the
+  # remote. A running core keeps its old id until `hc server restart`.
+  coreId = host: builtins.hashString "md5" "herdr-core:${host}";
+  coreDir = "${config.xdg.stateHome}/herdr-core/default";
+  pgrepCore = "${lib.getExe' pkgs.procps "pgrep"} -u \"$USER\" -f 'herdr-core serve' >/dev/null";
+
+  # What `hc machine add <host>` saves, for each host whose id is pinned.
+  # `version` is the remote hc's, which hc refreshes on connect.
+  coreMachines =
+    map (name: {
+      inherit name;
+      target = name;
+      host = name;
+      id = coreId name;
+      via = false;
+      temporary = false;
+      session = null;
+    })
+    (builtins.filter (name: name != thisHost) config.herdr.coreMachines);
+
+  # herdr-app reads `themes/<name>.json` beside settings.json; panel colors
+  # are derived from these unless overridden in `colors`. Same palette
+  # mapping as stylix's ghostty target.
+  appStylixTheme = with config.lib.stylix.colors.withHashtag; {
+    background = base00;
+    foreground = base05;
+    selection = base02;
+    cursor = base05;
+    ansi = [base00 base08 base0B base0A base0D base0E base0C base05 base03 base08 base0B base0A base0D base0E base0C base07];
+    colors.accent = base0D;
+  };
+
+  # Merged into herdr-app's settings.json, which the app also writes (zoom
+  # keys, Settings), so it can't be a store symlink. font_size is px at zoom
+  # 1; stylix sizes are pt, as ghostty takes them.
+  appSettings = lib.optionalAttrs stylixEnabled {
+    theme = "stylix";
+    font = config.stylix.fonts.monospace.name;
+    font_size = config.stylix.fonts.sizes.terminal * 4 / 3;
+  };
 in {
   options.herdr.machines = lib.mkOption {
     type = lib.types.listOf lib.types.str;
     default = [];
     description = "SSH config host aliases to list as herdr machines.";
   };
+
+  options.herdr.coreMachines = lib.mkOption {
+    type = lib.types.listOf lib.types.str;
+    default = config.herdr.machines;
+    defaultText = lib.literalExpression "config.herdr.machines";
+    description = ''
+      SSH host aliases saved as herdr-core machines (what the desktop app
+      lists). Each must be a NixOS host using this module, whose core id is
+      pinned from its hostname, and its alias must be that hostname.
+    '';
+  };
+
+  options.herdr.desktop.enable = lib.mkEnableOption "the Herdr desktop app (herdr-app)";
 
   options.stylix.targets.herdr.enable = lib.mkOption {
     type = lib.types.bool;
@@ -214,6 +273,61 @@ in {
   };
 
   config = lib.mkMerge [
+    (lib.mkIf (thisHost != null) {
+      home.activation.herdrCoreId = lib.hm.dag.entryAfter ["writeBoundary"] ''
+        core="${coreDir}/core.json"
+        id=${coreId thisHost}
+        if [ "$(${jq} -r '.id // empty' "$core" 2>/dev/null)" != "$id" ]; then
+          run mkdir -p "${coreDir}"
+          { [ -s "$core" ] && cat "$core" || echo '{}'; } \
+            | ${jq} --arg id "$id" --arg name ${thisHost} '.id = $id | .name //= $name' \
+            > "$core.nix.tmp"
+          run mv "$core.nix.tmp" "$core"
+          if ${pgrepCore}; then
+            echo "herdr-core: id pinned; run 'hc server restart' so other machines can reach this one"
+          fi
+        fi
+      '';
+    })
+
+    (lib.mkIf config.herdr.desktop.enable {
+      home.packages = [pkgs.herdr-desktop];
+
+      xdg.configFile."herdr-app/themes/stylix.json" = lib.mkIf stylixEnabled {
+        text = builtins.toJSON appStylixTheme;
+      };
+
+      # Both files are also written by herdr-app/hc (Settings, zoom keys,
+      # `hc machine add`), so managed keys are merged in rather than linked.
+      # Machines not in herdr.coreMachines are left alone.
+      home.activation.herdrDesktop = lib.hm.dag.entryAfter ["writeBoundary"] ''
+        merge() {
+          file=$1; shift
+          run mkdir -p "$(dirname "$file")"
+          { [ -s "$file" ] && cat "$file" || echo "$1"; } | ${jq} "''${@:2}" > "$file.nix.tmp"
+          if ${lib.getExe' pkgs.diffutils "cmp"} -s "$file.nix.tmp" "$file"; then
+            rm "$file.nix.tmp"
+            return 1
+          fi
+          run mv "$file.nix.tmp" "$file"
+        }
+        ${lib.optionalString (appSettings != {}) ''
+          merge "${config.xdg.configHome}/herdr-app/settings.json" '{}' \
+            --argjson s ${lib.escapeShellArg (builtins.toJSON appSettings)} '. + $s' || true
+        ''}
+        # A running core reads machines.json only at start.
+        merge "${coreDir}/machines.json" '[]' \
+          --argjson m ${lib.escapeShellArg (builtins.toJSON coreMachines)} \
+          --arg v ${pkgs.herdr-core.version} '
+            . as $cur
+            | [$cur[] | select(.name as $n | $m | map(.name) | index($n) | not)]
+              + [$m[] as $e
+                 | {version: $v} + (first($cur[] | select(.name == $e.name)) // {}) + $e]' \
+          && ${pgrepCore} \
+          && echo "herdr-core: machines changed; run 'hc server restart' to load them"
+      '';
+    })
+
     {
       # Managed read-only like plugins.json: `herdr machine add/remove` will
       # fail; edit herdr.machines instead. force restores the link if a CLI

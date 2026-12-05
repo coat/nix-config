@@ -16,6 +16,8 @@
 
   home.packages = [pkgs.pair-invite];
 
+  herdr.desktop.enable = true;
+
   # gasim and gasim-gui, its fonts and colors from stylix
   programs.gasim.enable = true;
 
