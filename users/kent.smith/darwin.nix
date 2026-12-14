@@ -38,17 +38,31 @@
     # };
   };
 
+  # Copy, not symlink: Spotlight and Launchpad don't index symlinked apps, so a
+  # linked Obsidian.app can't be found from the Mac's launchers.
+  targets.darwin = {
+    copyApps.enable = true;
+    linkApps.enable = false;
+  };
+
+  # Obsidian rewrites appearance.json in place, replacing HM's symlink with a
+  # plain file that blocks the next switch.
+  home.file."Documents/vault/work/.obsidian/appearance.json".force = true;
+
   programs = {
     obsidian = {
       enable = true;
       vaults.work.target = "Documents/vault/work";
     };
 
-    nixvim.plugins.obsidian.settings.workspaces = [
-      {
-        name = "work";
-        path = "~/Documents/vault/work";
-      }
-    ];
+    nixvim = {
+      imports = [../features/nixvim/obsidian.nix];
+      plugins.obsidian.settings.workspaces = [
+        {
+          name = "work";
+          path = "~/Documents/vault/work";
+        }
+      ];
+    };
   };
 }
