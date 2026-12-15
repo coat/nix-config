@@ -1,8 +1,8 @@
 # Guest config shared by every microvms/*.nix. Extra attrs in the VM file
-# (user, authorizedKeys, homeImports, userCA, modules, sshProxyPort,
-# dashboardProxyPort) are optional overrides; hostName and gateway are supplied
+# (user, authorizedKeys, homeImports, userCA, modules, sshProxyPort) are
+# optional overrides; hostName and gateway are supplied
 # by modules/microvm.nix. `modules` are extra guest NixOS modules.
-# sshProxyPort and dashboardProxyPort are consumed host-side in microvm.nix.
+# sshProxyPort is consumed host-side in microvm.nix.
 cfg @ {
   hostName,
   ipAddress,

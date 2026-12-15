@@ -111,10 +111,9 @@ in {
 
     # Claude Code hooks live in the mutable ~/.claude/settings.json and carry
     # atuin's store path, so re-run on every activation (idempotent; replaces
-    # stale paths). After ai-beacon, which re-serializes that file; the two
-    # keep each other's entries either way.
+    # stale paths).
     home.activation.atuinClaudeHooks = lib.mkIf config.programs.claude-code.enable (
-      lib.hm.dag.entryAfter ["writeBoundary" "aiBeaconHooks"] ''
+      lib.hm.dag.entryAfter ["writeBoundary"] ''
         run ${lib.getExe atuin} setup --only --no-import --agent-history --agents claude-code </dev/null >/dev/null
       ''
     );

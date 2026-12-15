@@ -59,20 +59,13 @@
   '';
 
   # Host-side listeners forwarding to a guest, so a peer only needs to reach
-  # the host (LAN or zerotier): sshProxyPort -> the guest's sshd, and
-  # dashboardProxyPort -> its ai-beacon (e.g. modules/pair-beacon.nix).
+  # the host (LAN or zerotier): sshProxyPort -> the guest's sshd.
   proxies = lib.concatLists (lib.mapAttrsToList (name: cfg:
     lib.optional (cfg ? sshProxyPort) {
       unit = "microvm-ssh-proxy-${name}";
       description = "SSH proxy to microvm '${name}'";
       port = cfg.sshProxyPort;
       target = "${vmIp cfg}:22";
-    }
-    ++ lib.optional (cfg ? dashboardProxyPort) {
-      unit = "microvm-dashboard-proxy-${name}";
-      description = "ai-beacon dashboard proxy to microvm '${name}'";
-      port = cfg.dashboardProxyPort;
-      target = "${vmIp cfg}:8090";
     })
   vmCfgs);
 

@@ -72,8 +72,6 @@ writeShellApplication {
       herdr --remote ssh://$target
 
     Without an agent: ssh -i ./pairvm -p $port $user@$host
-
-    Session dashboard: https://$host  (password: ssh in, cat .config/ai-beacon/password)
     EOF
     echo >&2
     echo "wrote $dir/ (pairvm, pairvm-cert.pub, README) — send over a private channel; the guest runs:" >&2

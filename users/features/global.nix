@@ -1,7 +1,7 @@
 {pkgs, ...}: {
   imports = [
     ./agentrun.nix
-    ./ai-beacon.nix
+    ./ai-beacon-cleanup.nix
     ./atuin.nix
     ./direnv.nix
     ./git.nix
