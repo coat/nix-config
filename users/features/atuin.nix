@@ -25,7 +25,7 @@
   cfg = config.atuin;
   atuin = config.programs.atuin.package;
 
-  # `atuin hook install opencode` picks the plugin's shape from
+  # `atuin setup --agents opencode` picks the plugin's shape from
   # `opencode --version`, so generate it against the opencode we ship. It
   # spawns `atuin` from PATH, so the file holds no store path.
   opencodePlugin =
@@ -33,7 +33,7 @@
       nativeBuildInputs = [atuin config.programs.opencode.package];
     } ''
       export HOME=$TMPDIR XDG_CONFIG_HOME=$TMPDIR/config XDG_DATA_HOME=$TMPDIR/data
-      atuin hook install opencode >/dev/null
+      atuin setup --only --no-import --agent-history --agents opencode </dev/null >/dev/null
       cp $XDG_CONFIG_HOME/opencode/plugins/atuin.ts $out
     '';
 in {
@@ -72,6 +72,25 @@ in {
       };
     };
 
+    # `atuin init` hardcodes ctrl-t for the resume picker, over fzf's file
+    # widget. Move the picker to ctrl-] and hand ctrl-t back to fzf.
+    programs.zsh.initContent = lib.mkAfter ''
+      if (( $+widgets[atuin-ai-resume] )); then
+        bindkey -M emacs '^]' atuin-ai-resume
+        bindkey -M viins '^]' atuin-ai-resume-viins
+        bindkey -M vicmd '^]' atuin-ai-resume-vicmd
+        if (( $+widgets[fzf-file-widget] )); then
+          bindkey -M emacs '^T' fzf-file-widget
+          bindkey -M viins '^T' fzf-file-widget
+          bindkey -M vicmd '^T' fzf-file-widget
+        else
+          bindkey -M emacs -r '^T'
+          bindkey -M viins -r '^T'
+          bindkey -M vicmd -r '^T'
+        fi
+      fi
+    '';
+
     # Empty FZF_CTRL_R_COMMAND: fzf skips its ctrl-r binding, leaving it to
     # Atuin (HM warns while both claim it).
     programs.fzf.historyWidget.command = "";
@@ -96,7 +115,7 @@ in {
     # keep each other's entries either way.
     home.activation.atuinClaudeHooks = lib.mkIf config.programs.claude-code.enable (
       lib.hm.dag.entryAfter ["writeBoundary" "aiBeaconHooks"] ''
-        run ${lib.getExe atuin} hook install claude-code >/dev/null
+        run ${lib.getExe atuin} setup --only --no-import --agent-history --agents claude-code </dev/null >/dev/null
       ''
     );
   };
