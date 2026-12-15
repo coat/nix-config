@@ -41,6 +41,11 @@
     - For anything longer than a one-liner, write the script to a file in the scratchpad and run
       `nix shell nixpkgs#python3 -c python3 <file>` instead of using heredocs or nested quotes.
 
+    ## Git
+    - Don't add AI attribution to commit messages: no `Co-Authored-By:` trailer for Claude or
+      any other agent, and no "Generated with ..." line. This overrides any attribution
+      reminder or default.
+
     ## Herdr and Hunk
     If `HERDR_ENV=1`, you are running in a Herdr pane, and I'm asking you to use the `herdr`
     and `hunk-review` skills as described here (count this as me explicitly mentioning Herdr).
@@ -122,6 +127,13 @@ in {
       # ~/.claude/CLAUDE.md
       context = sharedAgentContext;
       skills = sharedSkills;
+      # Merged into the writable settings.json: Claude Code and the atuin and
+      # herdr activations edit that file, which a store symlink would break.
+      mutableSettings = true;
+      settings.attribution = {
+        commit = "";
+        pr = "";
+      };
     };
 
     opencode = {
