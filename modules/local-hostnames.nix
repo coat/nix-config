@@ -36,34 +36,36 @@
   };
 in {
   # avahi-daemon can't publish extra A records itself; run one publisher per alias.
-  systemd.services = lib.mapAttrs' (name: _:
-    lib.nameValuePair "avahi-alias-${name}" {
-      description = "mDNS alias ${name}.local";
-      after = ["network-online.target" "avahi-daemon.service"];
-      wants = ["network-online.target"];
-      requires = ["avahi-daemon.service"];
-      partOf = ["avahi-daemon.service"];
-      wantedBy = ["multi-user.target"];
-      serviceConfig = {
-        ExecStart = "${publishAlias}/bin/avahi-publish-alias ${name}.local";
-        Restart = "always";
-        RestartSec = 5;
-        DynamicUser = true;
-      };
-    })
-  aliases;
+  systemd.services =
+    lib.mapAttrs' (name: _:
+      lib.nameValuePair "avahi-alias-${name}" {
+        description = "mDNS alias ${name}.local";
+        after = ["network-online.target" "avahi-daemon.service"];
+        wants = ["network-online.target"];
+        requires = ["avahi-daemon.service"];
+        partOf = ["avahi-daemon.service"];
+        wantedBy = ["multi-user.target"];
+        serviceConfig = {
+          ExecStart = "${publishAlias}/bin/avahi-publish-alias ${name}.local";
+          Restart = "always";
+          RestartSec = 5;
+          DynamicUser = true;
+        };
+      })
+    aliases;
 
   services.nginx = {
     enable = true; # already on via nixarr's qbittorrent vhost; harmless
-    virtualHosts = lib.mapAttrs' (name: upstream:
-      lib.nameValuePair "${name}.local" {
-        locations."/" = {
-          proxyPass = upstream;
-          proxyWebsockets = true; # SignalR/*arr, jellyfin; harmless elsewhere
-          recommendedProxySettings = true;
-        };
-      })
-    proxies;
+    virtualHosts =
+      lib.mapAttrs' (name: upstream:
+        lib.nameValuePair "${name}.local" {
+          locations."/" = {
+            proxyPass = upstream;
+            proxyWebsockets = true; # SignalR/*arr, jellyfin; harmless elsewhere
+            recommendedProxySettings = true;
+          };
+        })
+      proxies;
   };
 
   networking.firewall.allowedTCPPorts = [80];

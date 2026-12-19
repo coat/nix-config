@@ -22,6 +22,6 @@ in {
   # Also answer to <host>.<clan domain>, which clan services (e.g. syncthing)
   # use as peer addresses.
   networking.hosts = lib.listToAttrs (map (name:
-    lib.nameValuePair (ztIp name) [name "${name}.${config.clan.core.settings.domain}"])
-  peers);
+      lib.nameValuePair (ztIp name) [name "${name}.${config.clan.core.settings.domain}"])
+    peers);
 }

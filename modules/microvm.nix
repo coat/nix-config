@@ -50,8 +50,8 @@
     set -eu
     case "$1" in
     ${lib.concatStringsSep "\n" (lib.mapAttrsToList (name: cfg: ''
-      ${name}) ws=${lib.escapeShellArg cfg.workspace} ;;'')
-    vmCfgs)}
+        ${name}) ws=${lib.escapeShellArg cfg.workspace} ;;'')
+      vmCfgs)}
     *) exit 0 ;;
     esac
     mkdir -p "$ws"
@@ -61,13 +61,13 @@
   # Host-side listeners forwarding to a guest, so a peer only needs to reach
   # the host (LAN or zerotier): sshProxyPort -> the guest's sshd.
   proxies = lib.concatLists (lib.mapAttrsToList (name: cfg:
-    lib.optional (cfg ? sshProxyPort) {
-      unit = "microvm-ssh-proxy-${name}";
-      description = "SSH proxy to microvm '${name}'";
-      port = cfg.sshProxyPort;
-      target = "${vmIp cfg}:22";
-    })
-  vmCfgs);
+      lib.optional (cfg ? sshProxyPort) {
+        unit = "microvm-ssh-proxy-${name}";
+        description = "SSH proxy to microvm '${name}'";
+        port = cfg.sshProxyPort;
+        target = "${vmIp cfg}:22";
+      })
+    vmCfgs);
 
   proxyUnits = f: lib.listToAttrs (map (p: lib.nameValuePair p.unit (f p)) proxies);
 in {

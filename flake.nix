@@ -2,7 +2,7 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
-    clan-core.url = "https://git.clan.lol/clan/clan-core/archive/26.05.tar.gz";
+    clan-core.url = "https://git.clan.lol/clan/clan-core/archive/main.tar.gz";
     clan-core.inputs.nixpkgs.follows = "nixpkgs";
 
     darwin.url = "github:lnl7/nix-darwin";
@@ -171,11 +171,12 @@
         (clan-core.packages.${pkgs.stdenv.hostPlatform.system}.clan-cli.override {
           inherit (pkgs) nix;
         }).overridePythonAttrs (old: {
-          makeWrapperArgs = lib.concatMap (arg:
-            if lib.hasPrefix "--unset " arg
-            then lib.splitString " " arg
-            else [arg])
-          old.makeWrapperArgs;
+          makeWrapperArgs =
+            lib.concatMap (arg:
+              if lib.hasPrefix "--unset " arg
+              then lib.splitString " " arg
+              else [arg])
+            old.makeWrapperArgs;
         });
     in {
       default = pkgs.mkShell {
