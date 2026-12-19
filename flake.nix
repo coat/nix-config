@@ -183,11 +183,31 @@
         packages = [
           clan-cli
           pkgs.sops
+          outputs.formatter.${pkgs.stdenv.hostPlatform.system}
         ];
+        shellHook = ''
+          if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+            git config core.hooksPath .githooks
+          fi
+        '';
       };
     });
 
     formatter = forEachSystem (pkgs: pkgs.alejandra);
+
+    checks = forEachSystem (pkgs: {
+      formatting =
+        pkgs.runCommand "check-formatting" {
+          nativeBuildInputs = [outputs.formatter.${pkgs.stdenv.hostPlatform.system}];
+        } ''
+          cd ${self}
+          alejandra --check . || {
+            echo "Run 'nix fmt .' to fix." >&2
+            exit 1
+          }
+          touch $out
+        '';
+    });
 
     nixosConfigurations = clan.config.nixosConfigurations;
 

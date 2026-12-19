@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Reject commits whose staged .nix files aren't alejandra-formatted.
+# Installed by the devShell (core.hooksPath); bypass with --no-verify.
+set -euo pipefail
+
+mapfile -d '' files < <(git diff --cached --name-only --diff-filter=ACMR -z -- '*.nix')
+((${#files[@]})) || exit 0
+
+# Check the staged blobs, not the working tree, so partially staged files
+# are judged by what will actually be committed.
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+git checkout-index --prefix="$tmp/" -- "${files[@]}"
+
+if command -v alejandra >/dev/null; then
+  check=(alejandra --check "$tmp")
+else
+  check=(nix fmt -- --check "$tmp")
+fi
+
+if ! out=$("${check[@]}" 2>&1); then
+  grep 'Requires formatting' <<<"${out//"$tmp/"/}" >&2 || echo "$out" >&2
+  echo "pre-commit: staged .nix files need formatting; run 'nix fmt .' and re-stage." >&2
+  exit 1
+fi

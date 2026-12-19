@@ -47,7 +47,9 @@ Only the non-obvious parts — everything else is discoverable with `ls`.
   Do not add `--no-build`: stylix reads the base16 scheme at eval time (IFD).
 - **Darwin** (not covered by flake check on Linux):
   `nix eval --no-write-lock-file 'path:.#darwinConfigurations."k-smith-3qcj".config.system.build.toplevel.drvPath'`
-- **Format**: `nix fmt .` (alejandra; currently clean — keep it that way)
+- **Format**: `nix fmt .` (alejandra). Enforced by `checks.formatting` in
+  `nix flake check` and by `.githooks/pre-commit`, which the devShell
+  installs via `core.hooksPath`.
 - **Update machine remotely**: `clan machines update <machine>`
 - **Rebuild NixOS locally**: `sudo nixos-rebuild switch --flake .#<machine>`
 - **Rebuild Darwin**: `sudo darwin-rebuild switch --flake .#`
