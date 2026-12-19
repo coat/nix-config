@@ -49,6 +49,15 @@
 
   navigatorId = pkgs.herdr-navigator.passthru.herdrPlugin.id;
 
+  spritesId = pkgs.herdr-sprites.passthru.herdrPlugin.id;
+
+  # The plugin only reads this file. It saves org and command per pane
+  # mapping, so editing it does not retarget existing Sprites.
+  spritesConfig = {
+    org = "kent-878";
+    agent = "claude";
+  };
+
   # herdr-navigator writes a default config on first run if none exists.
   # Its F5 self-update runs `herdr plugin install`, which cannot write the
   # read-only registry, so the daily release check is off.
@@ -356,6 +365,7 @@ in {
 
         file.".config/herdr/plugins/config/${radarId}/config.toml".text = radarConfigText;
         file.".config/herdr/plugins/config/${navigatorId}/config.toml".text = navigatorConfigText;
+        file.".config/herdr/plugins/config/${spritesId}/config.json".text = builtins.toJSON spritesConfig;
 
         # lib/font.js checks for <name>-<hash>.ttf in the user font dir; linking
         # each file from the package keeps the hashed name without knowing it at
