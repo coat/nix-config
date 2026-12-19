@@ -13,6 +13,8 @@
     herdr-worktreeinclude-local
     herdr-radar
     herdr-navigator
+    # The Sprite CLI is unfree, so the package leaves it out by default.
+    (herdr-sprites.override {withSprite = true;})
   ];
 
   # Herdr's plugin registry (~/.config/herdr/plugins.json). Only the fields
@@ -366,6 +368,8 @@ in {
         packages = [
           pkgs.herdr
           pkgs.herdr-core
+          # For `sprite login`, which herdr-sprites needs before its first use.
+          pkgs.sprite
         ];
       };
 
