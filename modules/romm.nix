@@ -93,8 +93,10 @@ in {
       "romm_romm_redis_data:/redis-data:rw"
       "romm_romm_resources:/romm/resources:rw"
     ];
+    # Podman's published ports bypass the NixOS firewall, so bind loopback;
+    # nginx (above and modules/local-hostnames.nix) is the way in.
     ports = [
-      "8080:8080/tcp"
+      "127.0.0.1:8080:8080/tcp"
     ];
     dependsOn = [
       "romm-db"

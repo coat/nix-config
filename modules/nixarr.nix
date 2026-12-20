@@ -40,7 +40,6 @@
       enable = true;
       peerPort = 51413;
       vpn.enable = true;
-      openFirewall = true; # qui WebUI (port 5252)
       extraConfig = {
         BitTorrent = {
           # Keep ALL torrent I/O on the SSD, away from the SMR USB media drive
@@ -64,24 +63,16 @@
       };
     };
 
+    # Direct, not only via jellyfin.local: TV clients connect to 8096 and
+    # discover servers over UDP.
     jellyfin = {
       enable = true;
       openFirewall = true;
     };
-    prowlarr = {
-      enable = true;
-      openFirewall = true;
-    };
-    radarr = {
-      enable = true;
-      openFirewall = true;
-    };
-
+    prowlarr.enable = true;
+    radarr.enable = true;
     seerr.enable = true;
-    seerr.openFirewall = true;
-
     sonarr.enable = true;
-    sonarr.openFirewall = true;
   };
 
   systemd.tmpfiles.rules = [
@@ -96,10 +87,7 @@
   ];
 
   services = {
-    flaresolverr = {
-      enable = true;
-      openFirewall = true;
-    };
+    flaresolverr.enable = true;
   };
 
   systemd.services = {

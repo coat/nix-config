@@ -78,6 +78,4 @@
       ReadWritePaths = ["/mnt/files/media"];
     };
   };
-
-  networking.firewall.allowedTCPPorts = [6868];
 }
