@@ -10,6 +10,8 @@ in {
   workspace = "/home/sadbeast/microvm/pair";
   vsockCid = 4;
   user = "pair";
+  # Guests log in as `pair`; it must not be a path to root.
+  admin = false;
   authorizedKeys = sshKeys.sadbeast ++ sshKeys.pairGuests;
   sshProxyPort = 2222;
   # Short-lived guest access: `pair-invite <name> <pubkey> [ttl]` signs a

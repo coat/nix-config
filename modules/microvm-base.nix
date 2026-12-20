@@ -1,6 +1,7 @@
 # Guest config shared by every microvms/*.nix. Extra attrs in the VM file
-# (user, authorizedKeys, homeImports, userCA, modules, sshProxyPort) are
-# optional overrides; hostName and gateway are supplied
+# (user, admin, authorizedKeys, homeImports, userCA, modules, sshProxyPort)
+# are optional overrides; `admin = false` keeps the user out of wheel (and so
+# out of passwordless sudo and nix's trusted-users); hostName and gateway are supplied
 # by modules/microvm.nix. `modules` are extra guest NixOS modules.
 # sshProxyPort is consumed host-side in microvm.nix.
 cfg @ {
@@ -15,6 +16,7 @@ cfg @ {
   outputs,
   homeManagerSharedModules,
   user ? "sadbeast",
+  admin ? true,
   ...
 }: {
   config,
@@ -138,7 +140,7 @@ in {
     isNormalUser = true;
     uid = 1000;
     shell = pkgs.zsh;
-    extraGroups = ["wheel"];
+    extraGroups = lib.optional admin "wheel";
     openssh.authorizedKeys.keys = authorizedKeys;
   };
 

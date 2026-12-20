@@ -16,22 +16,22 @@
   lanHosts = lib.genAttrs ["crystalpalace" "joshua" "wopr"] (host: {
     user = "sadbeast";
     hostname = "${host}.local";
+    forwardAgent = true;
   });
 in {
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
 
+    # Agent forwarding is opt-in per host: the agent holds keys that are root
+    # on every clan machine.
     settings =
       lanHosts
       // {
-        "*" = {
-          forwardAgent = true;
-        };
-
         "cheyenne" = {
           user = "sadbeast";
           hostname = "cheyenne.sadbeast.com";
+          forwardAgent = true;
         };
 
         # Through the host-side proxy from microvms/pairvm.nix (sshProxyPort);
@@ -42,6 +42,8 @@ in {
           port = 2222;
           HostKeyAlias = "pairvm";
           UserKnownHostsFile = "~/.ssh/known_hosts ${pairvmKnownHosts}";
+          # Guests share this account, so they could use a forwarded agent.
+          forwardAgent = false;
         };
       };
   };
