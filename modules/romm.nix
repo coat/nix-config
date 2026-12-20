@@ -74,7 +74,7 @@ in {
 
   # Containers
   virtualisation.oci-containers.containers."romm" = {
-    image = "rommapp/romm:latest";
+    image = "rommapp/romm:5.4.1";
     environment = {
       "DB_HOST" = "romm-db";
       "DB_NAME" = "romm";
@@ -129,7 +129,9 @@ in {
     ];
   };
   virtualisation.oci-containers.containers."romm-db" = {
-    image = "mariadb:latest";
+    # A new major version upgrades the data files in place on first start;
+    # bump it deliberately, after a dump.
+    image = "mariadb:13.0.2";
     environment = {
       "MARIADB_DATABASE" = "romm";
       "MARIADB_USER" = "romm-user";
