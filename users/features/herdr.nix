@@ -90,6 +90,12 @@
     command = "${navigatorId}.open"
     description = "jump to anything"
 
+    [[keys.command]]
+    key = "prefix+shift+s"
+    type = "plugin_action"
+    command = "${spritesId}.start-agent"
+    description = "start agent in a Sprite"
+
     [theme]
     name = "one-dark"
 
