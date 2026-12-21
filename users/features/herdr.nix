@@ -14,7 +14,10 @@
     herdr-radar
     herdr-navigator
     # The Sprite CLI is unfree, so the package leaves it out by default.
-    (herdr-sprites.override {withSprite = true;})
+    (herdr-sprites.override {
+      withSprite = true;
+      withFlyctl = true;
+    })
   ];
 
   # Herdr's plugin registry (~/.config/herdr/plugins.json). Only the fields
@@ -56,6 +59,9 @@
   spritesConfig = {
     org = "kent-878";
     agent = "claude";
+    # `fly sprites` works for Sprites 1 and 2 orgs; only Sprites 2 orgs
+    # accept an `image`.
+    cli = "fly";
   };
 
   # herdr-navigator writes a default config on first run if none exists.
@@ -384,8 +390,10 @@ in {
         packages = [
           pkgs.herdr
           pkgs.herdr-core
-          # For `sprite login`, which herdr-sprites needs before its first use.
+          # For `sprite login`, which panes created with the Sprite CLI still use.
           pkgs.sprite
+          # For `fly auth login`, which herdr-sprites needs before its first use.
+          pkgs.flyctl
         ];
       };
 
