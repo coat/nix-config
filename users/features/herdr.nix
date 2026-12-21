@@ -193,6 +193,33 @@
     ["--kind opencode" "second OpenCode session"]
     (builtins.readFile ./claude-skills/pre-pr-review.md));
 
+  prePrReviewAntigravity = pkgs.writeTextDir "SKILL.md" (builtins.replaceStrings
+    ["--kind claude" "second Claude session"]
+    ["--kind agy" "second Antigravity session"]
+    (builtins.readFile ./claude-skills/pre-pr-review.md));
+
+  # Same python3 problem as the claude hook. It must print a JSON object on
+  # every path, so a missing python3 falls back to `{}` instead of an error.
+  agyHook = pkgs.runCommand "herdr-agent-state.sh" {} ''
+    substitute ${integrationAssets}/antigravity_cli/herdr-agent-state.sh "$out" \
+      --replace-fail 'command -v python3 >/dev/null 2>&1 || emit_and_exit' ': # python3 pinned below' \
+      --replace-fail "python3 -c '" "${lib.getExe pkgs.python3} -c '"
+    chmod +x "$out"
+  '';
+  # agy reads global hooks from ~/.gemini/config/hooks.json, keyed by hook
+  # name; herdr owns the "herdr" block (integration/targets.rs).
+  agyDir = ".gemini/config";
+  agyHookPath = "${config.home.homeDirectory}/${agyDir}/hooks/herdr-agent-state.sh";
+  agyHookBlock = builtins.toJSON {
+    PreInvocation = [
+      {
+        type = "command";
+        command = "bash '${agyHookPath}' session";
+        timeout = 10;
+      }
+    ];
+  };
+
   claudeDir = config.programs.claude-code.configDir;
   claudeHookPath = "${claudeDir}/hooks/herdr-agent-state.sh";
   claudeHookCommand = "bash '${claudeHookPath}' session";
@@ -476,6 +503,34 @@ in {
         };
       };
       programs.opencode.cli.plugins = ["./herdr-opencode"];
+    })
+
+    # `herdr integration install antigravity-cli`: a PreInvocation hook that
+    # reports the conversation id so herdr can resume the pane with
+    # `agy --conversation`. hooks.json stays writable for hooks added by hand,
+    # so only the herdr block is set at activation.
+    {
+      antigravity.skills = {
+        herdr = "${pkgs.herdr}/share/skills/herdr/herdr";
+        pre-pr-review = prePrReviewAntigravity;
+      };
+    }
+    (lib.mkIf config.programs.antigravity-cli.enable {
+      home.file."${agyDir}/hooks/herdr-agent-state.sh" = {
+        source = agyHook;
+        force = true;
+      };
+
+      home.activation.herdrAgyHook = lib.hm.dag.entryAfter ["writeBoundary"] ''
+        hooks="$HOME/${agyDir}/hooks.json"
+        block=${lib.escapeShellArg agyHookBlock}
+        jq=${lib.getExe pkgs.jq}
+        [ -f "$hooks" ] || { mkdir -p "$HOME/${agyDir}" && printf '{}\n' > "$hooks"; }
+        if ! "$jq" -e --argjson b "$block" '.herdr == $b' "$hooks" >/dev/null; then
+          "$jq" --argjson b "$block" '.herdr = $b' "$hooks" > "$hooks.herdr.tmp"
+          run mv "$hooks.herdr.tmp" "$hooks"
+        fi
+      '';
     })
   ];
 }

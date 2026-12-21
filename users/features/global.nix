@@ -2,6 +2,7 @@
   imports = [
     ./agentrun.nix
     ./ai-beacon-cleanup.nix
+    ./antigravity.nix
     ./atuin.nix
     ./direnv.nix
     ./git.nix

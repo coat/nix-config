@@ -1,6 +1,6 @@
 # AgentRun CLI pointed at a remote server (modules/agentrun.nix on
-# crystalpalace), plus its skill for Claude Code and OpenCode so a local agent
-# can hand jobs to the server (`agentrun runs start ... --max-cost-usd N`).
+# crystalpalace), plus its skill for Claude Code, OpenCode and Antigravity so a
+# local agent can hand jobs to the server (`agentrun runs start ... --max-cost-usd N`).
 #
 # The token stays out of the shell environment: the `agentrun` wrapper reads
 # it from `tokenFile` per call and exports AGENTRUN_API_KEY to the CLI alone.
@@ -44,5 +44,6 @@ in {
 
     programs.claude-code.skills.agentrun-cli = skill;
     programs.opencode.skills.agentrun-cli = skill;
+    antigravity.skills.agentrun-cli = skill;
   };
 }

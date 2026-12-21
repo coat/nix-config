@@ -104,6 +104,7 @@ in {
     };
     programs.claude-code.enableMcpIntegration = true;
     programs.opencode.enableMcpIntegration = true;
+    programs.antigravity-cli.enableMcpIntegration = true;
 
     xdg.configFile."opencode/plugins/atuin.ts" = lib.mkIf config.programs.opencode.enable {
       source = opencodePlugin;

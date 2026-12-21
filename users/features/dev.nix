@@ -25,8 +25,9 @@
   };
 
   # Shared agent context: the same environment + Herdr/Hunk guidance is loaded
-  # by both Claude Code (~/.claude/CLAUDE.md) and OpenCode
-  # (~/.config/opencode/AGENTS.md). Keep it in one place so the two stay in sync.
+  # by Claude Code (~/.claude/CLAUDE.md), OpenCode
+  # (~/.config/opencode/AGENTS.md) and Antigravity (~/.gemini/GEMINI.md). Keep
+  # it in one place so they stay in sync.
   sharedAgentContext = ''
     ## Environment
     - All my machines run NixOS. Tools that aren't installed globally are still available through Nix.
@@ -143,7 +144,22 @@ in {
       };
       skills = sharedSkills;
     };
+
+    antigravity-cli = {
+      enable = true;
+      # ~/.gemini/GEMINI.md
+      context.GEMINI = sharedAgentContext;
+      # Merged into writable files at activation: agy edits settings.json
+      # itself, and `agy mcp add` edits mcp_config.json.
+      mutableSettings = true;
+    };
   };
+
+  antigravity.skills =
+    sharedSkills
+    // {
+      hunk-review = "${config.programs.hunk.package}/skills/hunk-review";
+    };
 
   xdg.configFile."opencode/AGENTS.md".text = sharedAgentContext;
 
